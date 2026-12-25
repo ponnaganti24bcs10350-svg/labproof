@@ -67,4 +67,6 @@ export const uploadWesternBlot = async (experimentId, formData) => {
   }
 };
 
+api.uploadWesternBlot = uploadWesternBlot;
+
 export default api;

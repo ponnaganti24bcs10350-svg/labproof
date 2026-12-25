@@ -13,6 +13,8 @@ import {
   Clock3,
   Play,
   Database,
+  Sparkles,
+  Copy,
 } from "lucide-react";
 
 import { api } from "./api";
@@ -377,6 +379,10 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
+  const [protocolText, setProtocolText] = useState("");
+  const [aiDraft, setAiDraft] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
 
   const [name, setName] = useState("");
   const [sampleIds, setSampleIds] = useState("");
@@ -401,6 +407,21 @@ export default function App() {
   const [observationLabel, setObservationLabel] = useState("");
   const [observationSampleId, setObservationSampleId] = useState("");
   const [observationArtifactId, setObservationArtifactId] = useState("");
+
+  async function handleAIDraftProtocol(event) {
+    event.preventDefault();
+    setAiLoading(true);
+    setAiError("");
+    setAiDraft(null);
+    try {
+      const result = await api.draftProtocolWithAI(protocolText);
+      setAiDraft(result);
+    } catch (err) {
+      setAiError(err.message || "AI protocol drafting failed. Check backend configuration.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   async function loadExperiments() {
     setLoading(true);
@@ -785,6 +806,29 @@ identityObservationId: null,
             <div className="graphic-orbit orbit-one" />
             <div className="graphic-orbit orbit-two" />
           </div>
+        </section>
+
+        <section className="ai-protocol-panel">
+          <div className="section-header">
+            <div>
+              <span className="ai-label"><Sparkles size={15} /> AI-ASSISTED PROTOCOL DRAFTING</span>
+              <h2>Turn protocol text into reviewable rules</h2>
+              <p>OpenAI extracts candidate requirements and flags ambiguity. A human must review them; the deterministic verifier still decides the verdict.</p>
+            </div>
+          </div>
+          <form className="ai-protocol-form" onSubmit={handleAIDraftProtocol}>
+            <textarea value={protocolText} onChange={(event) => setProtocolText(event.target.value)} rows={5} maxLength={12000} placeholder="Paste the wet-lab protocol here… Include explicit thresholds, sample IDs, controls, and evidence requirements." required />
+            <div className="ai-form-footer"><span>{protocolText.length}/12,000 characters · Do not paste confidential or identifiable patient data.</span><button className="primary-button" type="submit" disabled={aiLoading || protocolText.trim().length < 30}><Sparkles size={16} />{aiLoading ? "Drafting with AI…" : "Generate protocol draft"}</button></div>
+          </form>
+          {aiError && <div className="error-banner">{aiError}</div>}
+          {aiDraft && <div className="ai-draft-result">
+            <div className="ai-result-heading"><strong>AI draft — human review required</strong><span>{aiDraft.model} · {aiDraft.draft.rules.length} candidate rules</span></div>
+            <p>{aiDraft.draft.summary}</p>
+            {aiDraft.draft.ambiguities.length > 0 && <div className="ai-ambiguities"><strong>Ambiguities to resolve</strong><ul>{aiDraft.draft.ambiguities.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+            <pre>{JSON.stringify(aiDraft.draft, null, 2)}</pre>
+            <button className="secondary-button" type="button" onClick={() => navigator.clipboard.writeText(JSON.stringify(aiDraft.draft, null, 2))}><Copy size={15} /> Copy draft JSON</button>
+            <p className="form-hint">This draft is not automatically saved or applied to an experiment. Check every rule, resolve ambiguities, and ensure evidenceNodeId references match your experiment graph before use.</p>
+          </div>}
         </section>
 
         <section className="stats-grid">

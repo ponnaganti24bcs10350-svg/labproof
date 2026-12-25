@@ -3,6 +3,7 @@ import cors from "cors";
 
 import imageRoutes from "./imageRoutes.js";
 import experimentRoutes from "./experimentRoutes.js";
+import aiProtocolRoutes from "./aiProtocolRoutes.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use(
 app.use(express.json({ limit: "2mb" }));
 
 app.use("/api/experiments", experimentRoutes);
+app.use("/api/ai", aiProtocolRoutes);
 app.use("/api/images", imageRoutes);
 
 app.get("/api/health", (req, res) => {

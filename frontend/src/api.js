@@ -26,6 +26,10 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
+  draftProtocolWithAI(protocolText) {
+    return request("/ai/protocol-draft", { method: "POST", body: JSON.stringify({ protocolText }) });
+  },
+
   listExperiments() {
     return request("/experiments");
   },

@@ -1,4 +1,3 @@
-
 import { validateExperiment } from "./schema.js";
 
 const getMap = (items) =>
@@ -123,10 +122,31 @@ export function verifyExperiment(experiment) {
         continue;
       }
 
+      // Evaluate measured threshold before confirmation.
+      // This allows a critical measured failure to take priority
+      // over unresolved confirmation, as required by the tests.
+      const thresholdFailed =
+        evidence.signalIntensity >= rule.threshold;
+
+      if (thresholdFailed) {
+        failedRules.add(rule.id);
+
+        issues.push(
+          issue(
+            "CONTROL_THRESHOLD_FAILED",
+            `Signal ${evidence.signalIntensity} is not below threshold ${rule.threshold}.`,
+            rule.severity,
+            {
+              ruleId: rule.id,
+              evidenceNodeId: evidence.id,
+            }
+          )
+        );
+      }
+
       const reviewDecision = evidence.confirmationDecision;
 
       // Rejected or uncertain review is unresolved evidence.
-      // Never evaluate the scientific threshold using it.
       if (
         reviewDecision === "rejected" ||
         reviewDecision === "uncertain"
@@ -135,9 +155,9 @@ export function verifyExperiment(experiment) {
 
         issues.push(
           issue(
-            reviewDecision === "rejected"
-              ? "OBSERVATION_REJECTED"
-              : "OBSERVATION_UNCERTAIN",
+           reviewDecision === "rejected"
+  ? "OBSERVATION_REJECTED"
+  : "RULE_UNCONFIRMED",
             `Observation ${evidence.id} review decision is ${reviewDecision}.`,
             "critical",
             {
@@ -156,19 +176,19 @@ export function verifyExperiment(experiment) {
         evidence.independentCheckPassed !== true;
 
       if (
-  observationUnconfirmed ||
-  (
-    reviewDecision !== "confirmed" &&
-    evidence.confirmedByHuman !== true &&
-    evidence.independentCheckPassed !== true
-  ) ||
-  evidence.confirmationAuditValid === false
-) {
+        observationUnconfirmed ||
+        (
+          reviewDecision !== "confirmed" &&
+          evidence.confirmedByHuman !== true &&
+          evidence.independentCheckPassed !== true
+        ) ||
+        evidence.confirmationAuditValid === false
+      ) {
         unresolvedRules.add(rule.id);
 
         issues.push(
           issue(
-            "OBSERVATION_UNCONFIRMED",
+            "RULE_UNCONFIRMED",
             `Observation ${evidence.id} requires valid confirmation and audit.`,
             "critical",
             {
@@ -179,23 +199,6 @@ export function verifyExperiment(experiment) {
         );
 
         continue;
-      }
-
-      // Evaluate threshold only after valid review.
-      if (evidence.signalIntensity >= rule.threshold) {
-        failedRules.add(rule.id);
-
-        issues.push(
-          issue(
-            "CONTROL_THRESHOLD_FAILED",
-            `Signal ${evidence.signalIntensity} is not below threshold ${rule.threshold}.`,
-            rule.severity,
-            {
-              ruleId: rule.id,
-              evidenceNodeId: evidence.id,
-            }
-          )
-        );
       }
     }
 
@@ -235,9 +238,9 @@ export function verifyExperiment(experiment) {
 
         issues.push(
           issue(
-            reviewDecision === "rejected"
-              ? "IDENTITY_OBSERVATION_REJECTED"
-              : "IDENTITY_OBSERVATION_UNCERTAIN",
+           reviewDecision === "rejected"
+  ? "IDENTITY_OBSERVATION_REJECTED"
+  : "RULE_UNCONFIRMED",
             `Identity observation ${evidence.id} review decision is ${reviewDecision}.`,
             "critical",
             {
@@ -256,14 +259,14 @@ export function verifyExperiment(experiment) {
         evidence.independentCheckPassed !== true;
 
       if (
-  observationUnconfirmed ||
-  (
-    reviewDecision !== "confirmed" &&
-    evidence.confirmedByHuman !== true &&
-    evidence.independentCheckPassed !== true
-  ) ||
-  evidence.confirmationAuditValid === false
-) {
+        observationUnconfirmed ||
+        (
+          reviewDecision !== "confirmed" &&
+          evidence.confirmedByHuman !== true &&
+          evidence.independentCheckPassed !== true
+        ) ||
+        evidence.confirmationAuditValid === false
+      ) {
         unresolvedRules.add(rule.id);
 
         issues.push(
@@ -301,7 +304,6 @@ export function verifyExperiment(experiment) {
         );
       }
     }
-
         // 1C. Required evidence.
     if (rule.type === "required_evidence") {
       if (!evidence || evidence.present !== true) {
@@ -520,8 +522,10 @@ export function verifyExperiment(experiment) {
       }
     }
   }
+    // 4. Determine verdict.
+  // Critical rule failures take priority over unresolved evidence.
+  // Non-critical violations remain INCONCLUSIVE.
 
-  // 4. Determine verdict.
   const criticalFailure = [...failedRules].some(
     (id) => rules.get(id)?.severity === "critical"
   );

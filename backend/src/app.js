@@ -8,7 +8,7 @@ import aiProtocolRoutes from "./aiProtocolRoutes.js";
 const app = express();
 
 const allowedOrigins = (process.env.CORS_ORIGINS ||
-  "http://localhost:5173,http://localhost:5175,http://localhost:5176,https://labproof-ten.vercel.app/")
+  "http://localhost:5173,http://localhost:5175,http://localhost:5176,https://labproof-ten.vercel.app")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);

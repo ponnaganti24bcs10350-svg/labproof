@@ -17,6 +17,16 @@ api.createExperiment = async (experimentData) => {
   return response.data;
 };
 
+api.uploadWesternBlot = async (file, experimentId, sampleId) => {
+  const formData = new FormData();
+  formData.append("image", file);
+  formData.append("experimentId", experimentId);
+  formData.append("sampleId", sampleId);
+
+  const response = await api.post("/images/western-blot", formData);
+  return response.data;
+};
+
 api.draftProtocolWithAI = async (protocolText) => {
   const response = await api.post("/ai/protocol-draft", {
     protocolText,

@@ -70,4 +70,13 @@ api.verifyExperiment = async (experimentId) => {
   const response = await api.post(`/experiments/${experimentId}/verify`);
   return response.data;
 };
+api.getExperiment = async (experimentId) => {
+  const response = await api.get(`/experiments/${experimentId}`);
+  return response.data;
+};
+
+api.updateExperiment = async (experimentId, updates) => {
+  const response = await api.patch(`/experiments/${experimentId}`, updates);
+  return response.data;
+};
 export default api;

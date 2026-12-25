@@ -89,5 +89,17 @@ api.uploadWesternBlot = async (file, experimentId, sampleId) => {
 
   return await uploadWesternBlot(experimentId, formData);
 };
+// Confirm or reject an observation review
+api.confirmObservation = async (
+  experimentId,
+  observationId,
+  reviewData
+) => {
+  const response = await api.post(
+    `/experiments/${experimentId}/observations/${observationId}/confirm`,
+    reviewData
+  );
 
+  return response.data;
+};
 export default api;

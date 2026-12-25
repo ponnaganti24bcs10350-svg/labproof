@@ -12,6 +12,11 @@ api.listExperiments = async () => {
   return response.data;
 };
 
+api.createExperiment = async (experimentData) => {
+  const response = await api.post("/experiments", experimentData);
+  return response.data;
+};
+
 api.draftProtocolWithAI = async (protocolText) => {
   const response = await api.post("/ai/protocol-draft", {
     protocolText,

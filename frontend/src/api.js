@@ -40,11 +40,10 @@ api.draftProtocolWithAI = async (protocolText) => {
 
 export const uploadWesternBlot = async (experimentId, formData) => {
   try {
-    const response = await api.post("/images/western-blot", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    const response = await api.post(
+  "/images/western-blot",
+  formData
+);
 
     return response.data;
   } catch (error) {
@@ -67,6 +66,14 @@ export const uploadWesternBlot = async (experimentId, formData) => {
   }
 };
 
-api.uploadWesternBlot = uploadWesternBlot;
+api.uploadWesternBlot = async (file, experimentId, sampleId) => {
+  const formData = new FormData();
+
+  formData.append("image", file);
+  formData.append("experimentId", experimentId);
+  formData.append("sampleId", sampleId);
+
+  return await uploadWesternBlot(experimentId, formData);
+};
 
 export default api;

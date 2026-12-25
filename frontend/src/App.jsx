@@ -17,7 +17,7 @@ import {
   Copy,
 } from "lucide-react";
 
-import { api } from "./api";
+import api from "./api";
 import "./App.css";
 
 function StatusBadge({ status }) {

@@ -6,4 +6,11 @@ const api = axios.create({
     "https://labproof.onrender.com/api",
 });
 
+api.draftProtocolWithAI = async (protocolText) => {
+  const response = await api.post("/ai/protocol-draft", {
+    protocolText,
+  });
+  return response.data;
+};
+
 export default api;

@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const api = axios.create({
@@ -6,31 +7,42 @@ const api = axios.create({
     "https://labproof.onrender.com/api",
 });
 
+// List all experiments
 api.listExperiments = async () => {
   const response = await api.get("/experiments");
   return response.data;
 };
 
+// Create an experiment
 api.createExperiment = async (experimentData) => {
   const response = await api.post("/experiments", experimentData);
   return response.data;
 };
 
+// Get one experiment
 api.getExperiment = async (experimentId) => {
   const response = await api.get(`/experiments/${experimentId}`);
   return response.data;
 };
 
+// Update an experiment
 api.updateExperiment = async (experimentId, updates) => {
-  const response = await api.patch(`/experiments/${experimentId}`, updates);
+  const response = await api.patch(
+    `/experiments/${experimentId}`,
+    updates
+  );
   return response.data;
 };
 
+// Verify an experiment
 api.verifyExperiment = async (experimentId) => {
-  const response = await api.post(`/experiments/${experimentId}/verify`);
+  const response = await api.post(
+    `/experiments/${experimentId}/verify`
+  );
   return response.data;
 };
 
+// AI protocol drafting
 api.draftProtocolWithAI = async (protocolText) => {
   const response = await api.post("/ai/protocol-draft", {
     protocolText,
@@ -38,12 +50,13 @@ api.draftProtocolWithAI = async (protocolText) => {
   return response.data;
 };
 
+// Upload Western Blot image
 export const uploadWesternBlot = async (experimentId, formData) => {
   try {
     const response = await api.post(
-  "/images/western-blot",
-  formData
-);
+      "/images/western-blot",
+      formData
+    );
 
     return response.data;
   } catch (error) {
@@ -66,6 +79,7 @@ export const uploadWesternBlot = async (experimentId, formData) => {
   }
 };
 
+// Upload helper used by App.jsx
 api.uploadWesternBlot = async (file, experimentId, sampleId) => {
   const formData = new FormData();
 

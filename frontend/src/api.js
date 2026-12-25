@@ -102,4 +102,12 @@ api.confirmObservation = async (
 
   return response.data;
 };
+// Validate experiment sample identity
+api.validateIdentity = async (experimentId) => {
+  const response = await api.post(
+    `/experiments/${experimentId}/validate-identity`
+  );
+
+  return response.data;
+};
 export default api;

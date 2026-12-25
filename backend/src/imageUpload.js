@@ -193,7 +193,9 @@ export async function handleWesternBlotUpload(req, res) {
         observationsStored: storedObservations.length,
       },
     });
-  } catch (error) {
+    } catch (error) {
+    console.error("WESTERN_BLOT_UPLOAD_ERROR:", error);
+    console.error("Upload error stack:", error.stack);
     const errorMap = {
       IMAGE_EMPTY: 400,
       IMAGE_TOO_LARGE: 413,

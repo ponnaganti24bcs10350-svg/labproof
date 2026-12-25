@@ -33,5 +33,8 @@ api.draftProtocolWithAI = async (protocolText) => {
   });
   return response.data;
 };
-
+api.verifyExperiment = async (experimentId) => {
+  const response = await api.post(`/experiments/${experimentId}/verify`);
+  return response.data;
+};
 export default api;

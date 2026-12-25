@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 
@@ -16,10 +17,34 @@ const allowedOrigins = (process.env.CORS_ORIGINS ||
 app.use(
   cors({
     origin(origin, callback) {
-      // Permit server-to-server and local tools with no Origin header.
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error(`CORS origin not allowed: ${origin}`), false);
+      // Allow server-to-server requests and local tools without Origin.
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      // Allow explicitly configured origins.
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      // Allow LabProof Vercel preview deployments.
+      const isVercelPreview =
+        /^https:\/\/labproof-[a-z0-9-]+-ponnaganti24bcs10350-svgs-projects\.vercel\.app$/.test(
+          origin
+        );
+
+      if (isVercelPreview) {
+        return callback(null, true);
+      }
+
+      console.error("CORS origin not allowed:", origin);
+
+      return callback(
+        new Error(`CORS origin not allowed: ${origin}`),
+        false
+      );
     },
+
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,

@@ -17,15 +17,48 @@ api.createExperiment = async (experimentData) => {
   return response.data;
 };
 
-api.uploadWesternBlot = async (file, experimentId, sampleId) => {
-  const formData = new FormData();
-  formData.append("image", file);
-  formData.append("experimentId", experimentId);
-  formData.append("sampleId", sampleId);
+export const uploadWesternBlot = async (experimentId, formData) => {
+  try {
+    const response = await api.post(
+      `/images/western-blot`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
 
-  const response = await api.post("/images/western-blot", formData);
-  return response.data;
+    return response.data;
+  } catch (error) {
+    const data = error.response?.data;
+
+    if (
+      error.response?.status === 409 &&
+      data?.error === "DUPLICATE_IMAGE"
+    ) {
+      return {
+        success: true,
+        duplicate: true,
+        message: "This image is already registered in this experiment.",
+        artifactId: data.artifactId,
+        sha256: data.sha256,
+      };
+    }
+
+    throw error;
+  }
 };
+const result = await uploadWesternBlot(experimentId, formData);
+
+if (result.duplicate) {
+  setMessage(result.message);
+  return;
+}
+
+if (result.success) {
+  setMessage("Image uploaded successfully.");
+}
 
 api.draftProtocolWithAI = async (protocolText) => {
   const response = await api.post("/ai/protocol-draft", {

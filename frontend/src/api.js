@@ -1,6 +1,10 @@
 
+<<<<<<< HEAD
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5004/api";
+=======
+const API_BASE = "http://localhost:5003/api";
+>>>>>>> e3cb03d6e4b238e8cc56fa071a0a041a7c15eacf
 
 async function request(path, options = {}) {
   const isFormData = options.body instanceof FormData;
@@ -10,7 +14,11 @@ async function request(path, options = {}) {
     ...options.headers,
   };
 
+<<<<<<< HEAD
   const response = await fetch(`${API_BASE_URL}${path}`, {
+=======
+  const response = await fetch(`${API_BASE}${path}`, {
+>>>>>>> e3cb03d6e4b238e8cc56fa071a0a041a7c15eacf
     ...options,
     headers,
   });

@@ -156,10 +156,14 @@ export function verifyExperiment(experiment) {
         evidence.independentCheckPassed !== true;
 
       if (
-        observationUnconfirmed ||
-        reviewDecision !== "confirmed" ||
-        evidence.confirmationAuditValid === false
-      ) {
+  observationUnconfirmed ||
+  (
+    reviewDecision !== "confirmed" &&
+    evidence.confirmedByHuman !== true &&
+    evidence.independentCheckPassed !== true
+  ) ||
+  evidence.confirmationAuditValid === false
+) {
         unresolvedRules.add(rule.id);
 
         issues.push(
@@ -252,10 +256,14 @@ export function verifyExperiment(experiment) {
         evidence.independentCheckPassed !== true;
 
       if (
-        observationUnconfirmed ||
-        reviewDecision !== "confirmed" ||
-        evidence.confirmationAuditValid === false
-      ) {
+  observationUnconfirmed ||
+  (
+    reviewDecision !== "confirmed" &&
+    evidence.confirmedByHuman !== true &&
+    evidence.independentCheckPassed !== true
+  ) ||
+  evidence.confirmationAuditValid === false
+) {
         unresolvedRules.add(rule.id);
 
         issues.push(

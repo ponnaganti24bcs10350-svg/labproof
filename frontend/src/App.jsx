@@ -268,28 +268,99 @@ function VerificationPanel({ result, experiment }) {
           <strong>{unresolved}</strong>
         </div>
       </div>
+<div className="verification-trace">
+  <h3>Verification Trace</h3>
 
-      {issues.length > 0 && (
-        <div className="verification-issues">
-          <h3>
-            <AlertTriangle size={17} />
-            Verification Findings
-          </h3>
+  <div className="trace-flow">
+    <div className="trace-node">
+      <span className="trace-step">01</span>
+      <strong>Experiment</strong>
+      <small>Verification initiated</small>
+    </div>
 
-          <ul>
-            {issues.map((issue, index) => (
-              <li key={`${JSON.stringify(issue)}-${index}`}>
-                {typeof issue === "string"
-                  ? issue
-                  : issue.message ||
-                    issue.description ||
-                    issue.code ||
-                    JSON.stringify(issue)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+    <div className="trace-connector">→</div>
+
+    <div className="trace-node">
+      <span className="trace-step">02</span>
+      <strong>Evidence Graph</strong>
+      <small>{trace.visitedNodes?.length || 0} nodes visited</small>
+    </div>
+
+    <div className="trace-connector">→</div>
+
+    <div className={`trace-node ${
+      failed > 0 ? "trace-failed" : unresolved > 0 ? "trace-unresolved" : "trace-passed"
+    }`}>
+      <span className="trace-step">03</span>
+      <strong>Rule Evaluation</strong>
+      <small>
+        {failed} failed · {unresolved} unresolved
+      </small>
+    </div>
+
+    <div className="trace-connector">→</div>
+
+    <div className={`trace-node trace-verdict-${verdict.toLowerCase()}`}>
+      <span className="trace-step">04</span>
+      <strong>Final Verdict</strong>
+      <small>{verdict}</small>
+    </div>
+  </div>
+</div>
+     {issues.length > 0 && (
+  <div className="verification-issues">
+    <h3>
+      <AlertTriangle size={18} />
+      Verification Findings
+      <span className="finding-count">{issues.length}</span>
+    </h3>
+
+    <div className="finding-list">
+      {issues.map((issue, index) => {
+        const severity = issue.severity || "warning";
+
+        return (
+          <div
+            className={`finding-card finding-${severity.toLowerCase()}`}
+            key={`${issue.code || "issue"}-${index}`}
+          >
+            <div className="finding-card-header">
+              <span className={`finding-severity ${severity.toLowerCase()}`}>
+                {severity}
+              </span>
+
+              <strong>
+                {issue.code || "VERIFICATION_ISSUE"}
+              </strong>
+            </div>
+
+            <p>
+              {typeof issue === "string"
+                ? issue
+                : issue.message ||
+                  issue.description ||
+                  "Verification issue detected."}
+            </p>
+
+            <div className="finding-metadata">
+              {issue.ruleId && (
+                <span>
+                  Rule: <code>{issue.ruleId}</code>
+                </span>
+              )}
+
+              {issue.evidenceNodeId && (
+                <span>
+                  Evidence: <code>{issue.evidenceNodeId}</code>
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+)}
 
       <p className="verification-disclaimer">
         This verdict reflects the configured deterministic checks and

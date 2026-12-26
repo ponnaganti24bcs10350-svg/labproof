@@ -259,10 +259,7 @@ function VerificationPanel({ result, experiment }) {
           <strong>{passed}</strong>
         </div>
 
-        <div>
-          <span>Failed:</span>
-          <strong>{failed}</strong>
-        </div>
+        
 
         <div>
           <span>Unresolved:</span>
@@ -295,7 +292,7 @@ function VerificationPanel({ result, experiment }) {
       <span className="trace-step">03</span>
       <strong>Rule Evaluation</strong>
       <small>
-        {failed} failed · {unresolved} unresolved
+        {failed} {unresolved} unresolved
       </small>
     </div>
 

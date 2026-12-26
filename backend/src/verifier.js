@@ -226,7 +226,29 @@ export function verifyExperiment(experiment) {
 
         continue;
       }
+// Fail immediately when a known sample identity mismatches.
+if (
+  typeof evidence.observedSampleId === "string" &&
+  evidence.observedSampleId.trim() !== "" &&
+  evidence.observedSampleId.trim() !==
+    rule.expectedSampleId.trim()
+) {
+  failedRules.add(rule.id);
 
+  issues.push(
+    issue(
+      "SAMPLE_IDENTITY_MISMATCH",
+      `Observed sample ${evidence.observedSampleId}; expected ${rule.expectedSampleId}.`,
+      "critical",
+      {
+        ruleId: rule.id,
+        evidenceNodeId: evidence.id,
+      }
+    )
+  );
+
+  continue;
+}
       const reviewDecision = evidence.confirmationDecision;
 
       // Rejected or uncertain identity review cannot be trusted.

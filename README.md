@@ -419,72 +419,81 @@ All endpoints depend on the deployed backend's configured validation and request
 
 ### Expected Sample
 
-```text
-sample-002
-```
-
-### Scenario 1: Correct Sample Identity
+### Scenario 1: All Requirements Satisfied
 
 ```text
-Expected ID: sample-002
-Observed ID: sample-002
+Expected Sample ID: sample-002
+Observed Sample ID: sample-002
 Identity Review: Confirmed
 Audit: Valid
+Required Evidence: Available
 ```
 
-Result:
+**Result: PASS**
 
-```text
-Identity check: PASS
-```
-
-The experiment may PASS only if all other required verification checks also pass.
+All configured verification requirements are satisfied with supporting evidence and valid human confirmation.
 
 ### Scenario 2: Sample Identity Mismatch
 
 ```text
-Expected ID: sample-002
-Observed ID: sample-009
-Identity Review: Confirmed
-Audit: Valid
+Expected Sample ID: sample-002
+Observed Sample ID: sample-009
+Identity Review: Unresolved
 ```
 
-Expected result:
+**Result: INCONCLUSIVE**
+
+The sample identity does not match the expected identity. The experiment remains unresolved and cannot be treated as verified.
+
+### Scenario 3: Missing Required Evidence
 
 ```text
-SAMPLE_IDENTITY_MISMATCH
-Verdict: FAIL
+Expected Sample ID: sample-002
+Observed Sample ID: Missing
+Required Evidence: Missing
 ```
 
-### Scenario 3: Missing Identity Evidence
+**Result: INCONCLUSIVE**
+
+Verification cannot be completed because required evidence is unavailable.
+
+### Scenario 4: Rejected Human Review
 
 ```text
-Expected ID: sample-002
-Observed ID: Missing
+Identity Review: Rejected
+Confirmation Audit: Unresolved
 ```
 
-Expected result:
+**Result: INCONCLUSIVE**
 
-```text
-IDENTITY_MISSING
-Verdict: INCONCLUSIVE
-```
-
-### Scenario 4: Unconfirmed Observation
-
-```text
-Identity Review: Pending
-Audit: Missing
-```
-
-Expected result:
-
-```text
-OBSERVATION_UNCONFIRMED
-Verdict: INCONCLUSIVE
-```
+Rejected or unconfirmed observations cannot be accepted as verified evidence.
 
 ---
+### Backend Test Results
+
+LabProof's automated backend test suite validates experiment verification, evidence dependencies, graph integrity, and critical failure handling.
+
+<img width="1003" height="306" alt="image" src="https://github.com/user-attachments/assets/a9d9ad80-6411-4541-b7b2-bb1897193b28" />
+
+### 1. PASS — All Requirements Satisfied
+All required evidence, observations, and review confirmations are present.
+
+<img width="1059" height="956" alt="image" src="https://github.com/user-attachments/assets/45605cce-5ea9-4e2c-b100-1c1f55222337" />
+
+### 2. INCONCLUSIVE — Missing Evidence
+Verification remains inconclusive when required evidence is unavailable[when sampleid doesnt match]
+
+<img width="1075" height="956" alt="image" src="https://github.com/user-attachments/assets/7e55dea9-c945-45a3-84f9-3c07fa57038c" />
+
+### 3. Human Review — Confirmed Correct
+A reviewer confirms the observation and the review is recorded in the audit trail.
+
+<img width="875" height="933" alt="image" src="https://github.com/user-attachments/assets/b885fdad-4455-4ff1-b70d-61327ae1035d" />
+
+### 4. Human Review — Rejected
+Rejected observations are not accepted as confirmed evidence.
+
+<img width="864" height="813" alt="image" src="https://github.com/user-attachments/assets/577a8b8b-0a29-4eaf-b8ec-cb235c4133cf" />
 
 ## 🔒 Scientific Integrity
 

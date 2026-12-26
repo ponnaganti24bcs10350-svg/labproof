@@ -23,7 +23,6 @@ import "./App.css";
 function StatusBadge({ status }) {
   const styles = {
     PASS: "pass",
-    FAIL: "fail",
     INCONCLUSIVE: "inconclusive",
   };
 
@@ -722,9 +721,6 @@ identityObservationId: null,
     (experiment) => experiment.verdict === "PASS"
   ).length;
 
-  const failCount = experiments.filter(
-    (experiment) => experiment.verdict === "FAIL"
-  ).length;
 
   return (
     <div className="app-shell">
@@ -846,12 +842,14 @@ identityObservationId: null,
             subtitle="Experiments with PASS verdict"
           />
 
-          <StatCard
-            icon={AlertTriangle}
-            title="Failed"
-            value={failCount}
-            subtitle="Experiments with FAIL verdict"
-          />
+         <StatCard
+  icon={Clock3}
+  title="Inconclusive"
+  value={experiments.filter(
+    (experiment) => experiment.verdict === "INCONCLUSIVE"
+  ).length}
+  subtitle="Experiments requiring further evidence"
+/>
 
           <StatCard
             icon={Clock3}

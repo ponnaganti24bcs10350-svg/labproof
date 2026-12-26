@@ -162,7 +162,7 @@ A review decision alone does not establish experimental validity.
 
 ### 🤖 7. AI-Assisted Protocol Drafting
 
-LabProof integrates OpenAI-powered protocol drafting to assist researchers in converting protocol text into structured, reviewable requirements.
+LabProof integrates AI-powered protocol drafting to assist researchers in converting protocol text into structured, reviewable requirements.
 
 The AI workflow can:
 
@@ -248,7 +248,7 @@ flowchart TB
     end
 
     subgraph Intelligence
-        M[OpenAI Protocol Drafting]
+        M[AI Protocol Drafting]
     end
 
     A --> B
@@ -298,7 +298,7 @@ This separation helps prevent an AI-generated interpretation from directly becom
 | Evidence Upload | Multer |
 | Image Processing | Backend image-processing pipeline |
 | Integrity Checks | SHA-256 |
-| AI Protocol Drafting | OpenAI API |
+| AI Protocol Drafting | GroqAI API |
 | Deployment | Vercel + Render |
 | Verification | Custom deterministic verification engine |
 
@@ -324,7 +324,7 @@ Make sure you have:
 - Node.js
 - npm
 - Git
-- An OpenAI API key for AI-assisted protocol drafting
+- An GroqAI API key for AI-assisted protocol drafting
 
 ### 1. Clone the Repository
 
@@ -346,7 +346,7 @@ Create a `.env` file inside the backend directory.
 
 ```env
 PORT=5004
-OPENAI_API_KEY=your_openai_api_key
+GROQ_API_KEY=your_groqai_api_key
 ```
 
 Use the actual environment variable names required by the backend configuration. Never commit real API keys or credentials.

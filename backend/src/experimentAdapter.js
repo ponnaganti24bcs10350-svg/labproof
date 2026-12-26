@@ -136,19 +136,17 @@ export function adaptStoredExperiment(experiment) {
       let identityObservation =
         nodeById.get(identityObservationId);
 
-      // If no designation exists, select a candidate for
-      // evaluation rather than throwing an adapter error.
-      if (!identityObservation) {
-        const candidates = nodes.filter(
-          (node) =>
-            node.type === "Observation" &&
-            node.sampleId === rule.expectedSampleId
-        );
+     if (!identityObservation) {
+  // Consider all observations, including mismatching sample IDs.
+  // Never silently exclude identity evidence because its ID is wrong.
+  const candidates = nodes.filter(
+    (node) => node.type === "Observation"
+  );
 
-        if (candidates.length === 1) {
-          identityObservation = candidates[0];
-        }
-      }
+  if (candidates.length === 1) {
+    identityObservation = candidates[0];
+  }
+}
 
       // No matching observation exists. Add a synthetic missing
       // evidence node so the verifier can return INCONCLUSIVE.
